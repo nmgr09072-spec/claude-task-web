@@ -1,0 +1,31 @@
+<div class="task-item">
+  <div class="priority-badge priority-{{ task.priority }}"></div>
+  <div class="task-content">
+    <div class="task-title">{{ task.title }}</div>
+    <div class="task-meta">
+      {% if task.category %}<span class="tag">{{ task.category }}</span>{% endif %}
+      {% if task.created_by == "claude" %}<span class="tag tag-claude">Claude</span>{% endif %}
+      {% if badge_label %}<span class="tag {{ badge_extra }}">{{ badge_label }}</span>{% endif %}
+      {% if task.deadline %}<span>{{ task.deadline }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="task-actions">
+    <button class="btn btn-complete" onclick="openComplete({{ task.pk }}, '{{ task.title|escapejs }}')">✓</button>
+    {% if task.status == "pending" %}
+    <form method="post" action="{% url 'change_status' task.pk %}" style="display:inline;">
+      {% csrf_token %}<input type="hidden" name="status" value="in_progress">
+      <button type="submit" class="btn btn-edit" title="実行中にする">▶</button>
+    </form>
+    {% elif task.status == "in_progress" %}
+    <form method="post" action="{% url 'change_status' task.pk %}" style="display:inline;">
+      {% csrf_token %}<input type="hidden" name="status" value="pending">
+      <button type="submit" class="btn btn-edit" title="未着手に戻す" style="background:#eee;">⏸</button>
+    </form>
+    {% endif %}
+    <a href="{% url 'edit_task' task.pk %}"><button type="button" class="btn btn-edit">編集</button></a>
+    <form method="post" action="{% url 'delete_task' task.pk %}" style="display:inline;" onsubmit="return confirm('削除しますか？')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-delete">×</button>
+    </form>
+  </div>
+</div>

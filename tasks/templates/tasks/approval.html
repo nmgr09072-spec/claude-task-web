@@ -1,0 +1,45 @@
+{% extends "tasks/base.html" %}
+{% block title %}承認待ちタスク{% endblock %}
+{% block nav_approval %}active{% endblock %}
+
+{% block content %}
+<p class="section-title" style="margin-top:16px;">承認が必要なタスク</p>
+<p style="font-size:0.85rem;color:#888;margin-bottom:12px;">課金・お金関連の変更が含まれるタスクです。内容を確認して承認または拒否してください。</p>
+
+{% if approval_requests %}
+<div class="card">
+  {% for ar in approval_requests %}
+  <div class="task-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+    <div style="display:flex;align-items:flex-start;gap:12px;">
+      <div class="priority-badge priority-{{ ar.task.priority }}" style="margin-top:6px;"></div>
+      <div class="task-content">
+        <div class="task-title">{{ ar.task.title }}</div>
+        <div class="task-meta">
+          {% if ar.task.category %}<span class="tag">{{ ar.task.category }}</span>{% endif %}
+          <span>{{ ar.created_at|date:"Y/m/d H:i" }}</span>
+        </div>
+        <div style="margin-top:6px;font-size:0.82rem;background:#fff8e1;border-left:3px solid #f59e0b;padding:6px 10px;border-radius:4px;">
+          ⚠️ {{ ar.reason }}
+        </div>
+        {% if ar.task.description %}
+        <div style="margin-top:6px;font-size:0.82rem;color:#555;background:#f9f9f9;padding:6px 10px;border-radius:6px;white-space:pre-wrap;">{{ ar.task.description }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;padding-left:20px;">
+      <form method="post" action="{% url 'approve_task' ar.pk %}" style="flex:1;">
+        {% csrf_token %}
+        <button type="submit" style="width:100%;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:8px;padding:8px;font-size:0.9rem;cursor:pointer;font-weight:500;">✓ 承認して実行</button>
+      </form>
+      <form method="post" action="{% url 'reject_task' ar.pk %}" style="flex:1;" onsubmit="return confirm('このタスクを削除しますか？')">
+        {% csrf_token %}
+        <button type="submit" style="width:100%;background:#fee2e2;color:#ef4444;border:1px solid #fca5a5;border-radius:8px;padding:8px;font-size:0.9rem;cursor:pointer;font-weight:500;">× 拒否・削除</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">承認待ちのタスクはありません</div>
+{% endif %}
+{% endblock %}

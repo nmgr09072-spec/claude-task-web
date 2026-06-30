@@ -1,0 +1,25 @@
+{% extends "tasks/base.html" %}
+{% block title %}タスク編集{% endblock %}
+{% block nav_index %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-top:16px;">
+  <h2 style="margin-bottom:16px;font-size:1rem;">タスクを編集</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.title }}
+    {{ form.description }}
+    <div style="display:flex;gap:8px;">
+      <div style="flex:1;">{{ form.priority }}</div>
+      <div style="flex:1;">{{ form.category }}</div>
+    </div>
+    {{ form.deadline }}
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <a href="{% url 'index' %}" style="flex:1;text-decoration:none;">
+        <button type="button" class="btn btn-edit" style="width:100%;padding:10px;">キャンセル</button>
+      </a>
+      <button type="submit" class="btn btn-primary" style="flex:2;">保存</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

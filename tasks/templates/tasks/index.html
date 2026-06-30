@@ -1,0 +1,86 @@
+{% extends "tasks/base.html" %}
+{% block title %}タスク一覧{% endblock %}
+{% block nav_index %}active{% endblock %}
+
+{% block content %}
+<div class="stats-row" style="margin-top:12px;">
+  <span class="stat-chip">未着手 {{ pending_count }}件</span>
+  {% if today_tasks.count %}<span class="stat-chip" style="background:#fef3c7;">今日 {{ today_tasks.count }}件</span>{% endif %}
+  {% if overdue_tasks.count %}<span class="stat-chip" style="background:#fee2e2;color:#ef4444;">期限超過 {{ overdue_tasks.count }}件</span>{% endif %}
+</div>
+
+{% if overdue_tasks %}
+<p class="section-title">期限超過</p>
+<div class="card">
+  {% for task in overdue_tasks %}{% include "tasks/_task_row.html" with badge_extra="tag-overdue" badge_label="超過" %}{% endfor %}
+</div>
+{% endif %}
+
+{% if today_tasks %}
+<p class="section-title">今日のタスク</p>
+<div class="card">
+  {% for task in today_tasks %}{% include "tasks/_task_row.html" with badge_extra="tag-today" badge_label="今日" %}{% endfor %}
+</div>
+{% endif %}
+
+{% if other_tasks %}
+<p class="section-title">その他のタスク</p>
+<div class="card">
+  {% for task in other_tasks %}{% include "tasks/_task_row.html" %}{% endfor %}
+</div>
+{% endif %}
+
+{% if not today_tasks and not other_tasks and not overdue_tasks %}
+<div class="empty-state">タスクはありません</div>
+{% endif %}
+
+<!-- 追加ボタン -->
+<button class="add-btn-float" onclick="document.getElementById('addModal').classList.add('open')">＋</button>
+{% endblock %}
+
+{% block modals %}
+<!-- タスク追加モーダル -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>タスクを追加</h3>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.title }}
+      {{ form.description }}
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1;">{{ form.priority }}</div>
+        <div style="flex:1;">{{ form.category }}</div>
+      </div>
+      {{ form.deadline }}
+      <div class="modal-actions">
+        <button type="button" class="btn btn-edit" onclick="document.getElementById('addModal').classList.remove('open')">キャンセル</button>
+        <button type="submit" class="btn btn-primary" style="width:auto;flex:2;">追加</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 完了モーダル -->
+<div class="modal-overlay" id="completeModal">
+  <div class="modal">
+    <h3>タスクを完了にする</h3>
+    <p style="font-size:0.85rem;color:#666;margin-bottom:12px;" id="completeTaskTitle"></p>
+    <form method="post" id="completeForm">
+      {% csrf_token %}
+      <textarea name="notes" class="form-input" rows="3" placeholder="何をしたか（任意）"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-edit" onclick="document.getElementById('completeModal').classList.remove('open')">キャンセル</button>
+        <button type="submit" class="btn btn-complete" style="flex:2;">完了にする</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openComplete(pk, title) {
+  document.getElementById('completeTaskTitle').textContent = title;
+  document.getElementById('completeForm').action = '/complete/' + pk + '/';
+  document.getElementById('completeModal').classList.add('open');
+}
+</script>
+{% endblock %}

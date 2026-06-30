@@ -1,0 +1,47 @@
+{
+  "schedule": {
+    "enabled": true,
+    "time": "08:00",
+    "timezone": "Asia/Tokyo"
+  },
+  "task_generation": {
+    "min_pending_tasks": 3,
+    "sources": ["daily_report_roadmap", "knowledge_sessions", "system_improvements"],
+    "max_generate_per_run": 3
+  },
+  "execution": {
+    "claude_command": "/Users/motoki/.local/bin/claude",
+    "project_dir": "/Users/motoki/claude会社/claude全自動",
+    "max_tasks_per_run": 1,
+    "timeout_minutes": 30,
+    "max_runs_per_day": 3,
+    "max_retries_per_task": 5
+  },
+  "safety": {
+    "require_approval_for_claude_tasks": true,
+    "forbidden_keywords": [
+      "削除", "消して", "消去", "全削除", "一括削除",
+      "drop", "rm -rf", "rm -r", "truncate", "format",
+      "git push --force", "git reset --hard", "git clean",
+      "scheduler.py", "runner.py", "config.json",
+      "crontab", "DROP TABLE", "DELETE FROM", "TRUNCATE TABLE",
+      "unlink", "shutil.rmtree", "os.remove",
+      "メール", "mail", "smtp", "sendmail",
+      "slack", "discord", "line", "tweet", "post",
+      "電話", "sms", "メッセージを送", "通知を送", "連絡",
+      "webhook", "requests.post", "urllib.request"
+    ],
+    "forbidden_paths": [
+      "claude_runner/",
+      "task_config/",
+      ".env",
+      "config.json"
+    ],
+    "audit_log": "logs/audit.log",
+    "dry_run": false
+  },
+  "notification": {
+    "enabled": false,
+    "method": "terminal"
+  }
+}
